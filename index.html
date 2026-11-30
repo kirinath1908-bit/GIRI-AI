@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIRI AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080d18;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  width: 90%;
+  max-width: 420px;
+}
+
+h1 {
+  font-size: 42px;
+  color: #00d9ff;
+  letter-spacing: 5px;
+}
+
+.circle {
+  width: 170px;
+  height: 170px;
+  border: 3px solid #00d9ff;
+  border-radius: 50%;
+  margin: 35px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 35px #00d9ff;
+  font-size: 65px;
+}
+
+button, select {
+  padding: 14px 20px;
+  border: 1px solid #00d9ff;
+  border-radius: 25px;
+  background: #101c30;
+  color: white;
+  font-size: 16px;
+  margin: 8px;
+}
+
+button {
+  background: #00a9cc;
+  color: #001018;
+  font-weight: bold;
+}
+
+#status, #reply {
+  margin: 20px 0;
+  line-height: 1.6;
+  min-height: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>GIRI</h1>
+<p>PERSONAL AI ASSISTANT</p>
+
+<div class="circle">🎙️</div>
+
+<select id="language">
+<option value="ta-IN">Tamil</option>
+<option value="en-IN">English</option>
+</select>
+
+<br>
+
+<button onclick="startListening()">🎤 Speak to GIRI</button>
+
+<p id="status">GIRI is ready...</p>
+<p id="reply">வணக்கம்! நான் GIRI. என்ன உதவி வேண்டும்?</p>
+
+</div>
+
+<script>
+const statusText = document.getElementById("status");
+const replyText = document.getElementById("reply");
+
+function speak(text) {
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = document.getElementById("language").value;
+  voice.rate = 0.95;
+
+  speechSynthesis.speak(voice);
+  replyText.innerText = text;
+}
+
+function startListening() {
+
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    statusText.innerText =
+      "Please open GIRI in Google Chrome.";
+    return;
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang =
+    document.getElementById("language").value;
+
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  statusText.innerText = "Listening...";
+
+  recognition.onresult = function(event) {
+
+    const command =
+      event.results[0][0].transcript.toLowerCase();
+
+    statusText.innerText = "You said: " + command;
+
+    let answer = "";
+
+    if (command.includes("hello") ||
+        command.includes("வணக்கம்")) {
+      answer = "வணக்கம்! நான் GIRI. எப்படி உதவலாம்?";
+    }
+
+    else if (command.includes("your name") ||
+             command.includes("பெயர்")) {
+      answer = "என் பெயர் GIRI AI.";
+    }
+
+    else if (command.includes("time") ||
+             command.includes("மணி")) {
+      answer = "இப்போது நேரம் " +
+        new Date().toLocaleTimeString();
+    }
+
+    else if (command.includes("date") ||
+             command.includes("தேதி")) {
+      answer = "இன்றைய தேதி " +
+        new Date().toLocaleDateString();
+    }
+
+    else if (command.includes("how are you") ||
+             command.includes("நலமா")) {
+      answer = "நான் நன்றாக இருக்கிறேன். நன்றி!";
+    }
+
+    else if (command.includes("bye") ||
+             command.includes("போய் வருகிறேன்")) {
+      answer = "சரி! மீண்டும் சந்திப்போம்.";
+    }
+
+    else {
+      answer = "மன்னிக்கவும். இதற்கான பதில் இன்னும் எனக்குத் தெரியவில்லை.";
+    }
+
+    speak(answer);
+  };
+
+  recognition.onerror = function(event) {
+    statusText.innerText =
+      "Microphone error: " + event.error;
+  };
+
+  recognition.onend = function() {
+    if (statusText.innerText === "Listening...") {
+      statusText.innerText = "GIRI is ready.";
+    }
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
